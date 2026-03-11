@@ -1,0 +1,2643 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Editor Offline de Artes</title>
+  <style>
+:root {
+  --bg-1: #120d0c;
+  --bg-2: #22161a;
+  --bg-3: #372027;
+  --surface: rgba(34, 20, 24, 0.88);
+  --surface-strong: rgba(51, 28, 34, 0.96);
+  --line: rgba(255, 221, 203, 0.14);
+  --text: #fff5ee;
+  --muted: #d0b7aa;
+  --accent: #f5b65d;
+  --accent-strong: #ffd9a1;
+  --button-text: #23130d;
+  --radius-lg: 26px;
+  --shadow: 0 26px 60px rgba(0, 0, 0, 0.32);
+  --shadow-soft: 0 18px 32px rgba(0, 0, 0, 0.24);
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-body: "Segoe UI", "Trebuchet MS", sans-serif;
+}
+
+:root[data-theme="light"],
+body[data-theme="light"] {
+  --bg-1: #f4e9e3;
+  --bg-2: #f7f3ef;
+  --bg-3: #efe5da;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-strong: rgba(255, 255, 255, 0.96);
+  --line: rgba(111, 70, 51, 0.14);
+  --text: #40251b;
+  --muted: #7d6358;
+  --accent: #c57c2b;
+  --accent-strong: #efbe75;
+  --button-text: #fff9f5;
+  --shadow: 0 26px 60px rgba(77, 46, 28, 0.12);
+  --shadow-soft: 0 18px 32px rgba(77, 46, 28, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text);
+  background:
+    radial-gradient(circle at top, rgba(245, 182, 93, 0.18), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(140, 37, 37, 0.18), transparent 30%),
+    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button,
+input,
+textarea,
+select {
+  border-radius: 14px;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(245, 182, 93, 0.45);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  width: min(1400px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 22px 0 36px;
+}
+
+.hero,
+.panel {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-strong) 100%);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 32px;
+}
+
+.hero-copy-block {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+}
+
+.hero-actions {
+  display: grid;
+  gap: 14px;
+  justify-items: end;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 0.95;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+p {
+  margin: 0;
+}
+
+.hero-copy,
+.section-head p,
+.preview-meta p,
+.dropzone span,
+.field small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.hero-badges span {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--accent-strong);
+  font-size: 0.92rem;
+}
+
+
+.hero-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.hero-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.hero-theme-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.theme-toggle {
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) minmax(360px, 1fr) minmax(360px, 560px);
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.panel {
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+
+.section-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dropzone {
+  display: grid;
+  gap: 8px;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+    rgba(0, 0, 0, 0.1);
+}
+
+body[data-theme="light"] .dropzone,
+:root[data-theme="light"] .dropzone,
+body[data-theme="light"] .hero-badges span,
+:root[data-theme="light"] .hero-badges span,
+body[data-theme="light"] .file-item,
+:root[data-theme="light"] .file-item,
+body[data-theme="light"] .ghost-button,
+:root[data-theme="light"] .ghost-button {
+  background: rgba(94, 57, 34, 0.06);
+}
+
+.dropzone input {
+  width: 100%;
+}
+
+.queue-summary,
+.preview-meta,
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.queue-summary {
+  margin-top: 16px;
+}
+
+.file-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  max-height: 480px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.file-item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.file-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 182, 93, 0.3);
+}
+
+.file-item.active {
+  background: rgba(245, 182, 93, 0.12);
+  border-color: rgba(245, 182, 93, 0.42);
+}
+
+.file-item__name {
+  font-weight: 700;
+}
+
+.file-item__meta {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.field-stack,
+.controls-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.controls-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field span {
+  font-weight: 700;
+}
+
+.field input[type="text"],
+.field input[type="color"],
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 13px 14px;
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+body[data-theme="light"] .field input[type="text"],
+:root[data-theme="light"] .field input[type="text"],
+body[data-theme="light"] .field input[type="color"],
+:root[data-theme="light"] .field input[type="color"],
+body[data-theme="light"] .field textarea,
+:root[data-theme="light"] .field textarea,
+body[data-theme="light"] .field select,
+:root[data-theme="light"] .field select {
+  background: rgba(89, 55, 38, 0.05);
+  border-color: rgba(89, 55, 38, 0.12);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.field input[type="range"] {
+  width: 100%;
+}
+
+.action-row {
+  margin-top: 18px;
+}
+
+button {
+  padding: 13px 16px;
+  color: var(--button-text);
+  font-weight: 800;
+  background: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+button:hover {
+  filter: brightness(1.04);
+}
+
+.ghost-button {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+.preview-panel {
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  width: 100%;
+  justify-self: end;
+}
+
+.preview-stage,
+.preview-note {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    rgba(0, 0, 0, 0.16);
+}
+
+.preview-stage {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  min-height: 380px;
+  overflow: auto;
+}
+
+.preview-note {
+  padding: 14px 16px;
+}
+
+.preview-note {
+  display: grid;
+  gap: 6px;
+}
+
+.preview-note strong {
+  font-size: 0.96rem;
+}
+
+.canvas-frame {
+  position: relative;
+  width: var(--preview-width, 360px);
+  height: var(--preview-height, 450px);
+  max-width: 100%;
+  flex: 0 0 auto;
+  border-radius: 26px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.canvas-frame.is-dragging {
+  cursor: grabbing;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 0 0 2px rgba(245, 182, 93, 0.45);
+}
+
+#previewCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+@media (max-width: 1040px) {
+  .layout {
+    grid-template-columns: minmax(260px, 320px) minmax(320px, 1fr);
+  }
+
+  .preview-panel {
+    grid-column: 1 / -1;
+    position: static;
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  .preview-stage {
+    min-height: 280px;
+  }
+
+  .canvas-frame {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 920px) {
+  .layout {
+    grid-template-columns: minmax(138px, 0.76fr) minmax(0, 1.44fr);
+    grid-template-areas:
+      "input input"
+      "style preview";
+    gap: 12px;
+    align-items: start;
+  }
+
+  .style-panel {
+    grid-area: style;
+    height: calc(100vh - 108px);
+    height: calc(100dvh - 108px);
+    overflow: auto;
+  }
+
+  .preview-panel {
+    grid-area: preview;
+    position: static;
+    max-width: none;
+    justify-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    height: calc(100vh - 108px);
+    height: calc(100dvh - 108px);
+    min-height: 0;
+    overflow: auto;
+    gap: 12px;
+  }
+
+  .input-panel {
+    grid-area: input;
+  }
+
+  .input-panel .section-head {
+    margin-bottom: 10px;
+  }
+
+  .input-panel .file-list {
+    max-height: 140px;
+  }
+
+  .section-head {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .section-head p,
+  .preview-note {
+    display: none;
+  }
+
+  .field-stack,
+  .controls-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .controls-grid {
+    margin-top: 14px;
+  }
+
+  .field span {
+    font-size: 0.84rem;
+  }
+
+  .field small {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .field input[type="text"],
+  .field input[type="color"],
+  .field textarea,
+  .field select {
+    padding: 10px 12px;
+  }
+
+  .preview-stage {
+    min-height: 0;
+    height: 100%;
+    min-height: min(58vh, 560px);
+    min-height: min(58dvh, 560px);
+    padding: 10px;
+  }
+
+  .canvas-frame {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .file-list {
+    max-height: 220px;
+  }
+
+  .queue-summary,
+  .preview-meta,
+  .action-row {
+    gap: 8px;
+  }
+
+  .style-panel .action-row,
+  .preview-panel .action-row,
+  .queue-summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .hero-actions {
+    justify-items: start;
+  }
+
+  .hero-badges {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-compact {
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .hero-title {
+    max-width: 56%;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+
+  .hero-theme-row {
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .hero-theme-label {
+    font-size: 0.7rem;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .app-shell {
+    width: calc(100% - 12px);
+    padding-top: 8px;
+    padding-bottom: 14px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(116px, 0.7fr) minmax(0, 1.5fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .panel {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .hero.hero-compact {
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .style-panel,
+  .preview-panel {
+    height: calc(100vh - 84px);
+    height: calc(100dvh - 84px);
+  }
+
+  .field,
+  .field-stack,
+  .controls-grid {
+    width: 100%;
+  }
+
+  .field input[type="text"],
+  .field input[type="color"],
+  .field textarea,
+  .field select {
+    width: 100%;
+    font-size: 16px;
+    padding: 9px 10px;
+  }
+
+  .field textarea {
+    min-height: 84px;
+  }
+
+  .preview-stage {
+    padding: 8px;
+    height: 100%;
+    min-height: min(60vh, 560px);
+    min-height: min(60dvh, 560px);
+  }
+
+  .preview-meta,
+  .queue-summary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preview-meta strong,
+  .queue-summary strong {
+    font-size: 0.84rem;
+    line-height: 1.3;
+  }
+
+  .preview-meta p,
+  .queue-summary p {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .theme-toggle {
+    width: auto;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  button {
+    width: 100%;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero hero-compact">
+      <div class="hero-title">EDICAO CONVITES E VIDEOS</div>
+      <div class="hero-theme-row">
+        <span class="hero-theme-label">TEMA</span>
+        <button id="themeToggleButton" type="button" class="ghost-button theme-toggle">Claro</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel">
+        <div class="section-head">
+          <h2>Entrada</h2>
+          <p>Use artes prontas em imagem ou video. O app adiciona textos soltos com edicao individual.</p>
+        </div>
+
+        <label class="dropzone" for="mediaInput">
+          <input id="mediaInput" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.mp4,.mov,.webm,.m4v" multiple>
+          <strong>Selecionar arquivos</strong>
+          <span>Fila mista para PNG, JPG, WEBP, BMP, MP4, MOV, WEBM e M4V.</span>
+        </label>
+
+        <div class="queue-summary">
+          <strong id="queueCount">Nenhum arquivo carregado</strong>
+          <button id="clearFilesButton" type="button" class="ghost-button">Limpar fila</button>
+        </div>
+
+        <div id="fileList" class="file-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel style-panel">
+        <div class="section-head">
+          <h2>Texto e Estilo</h2>
+          <p>Adicione quantos textos quiser, edite um por vez e ajuste cada bloco com movimento e zoom individual.</p>
+        </div>
+
+        <label class="field template-field">
+          <span>Modelo visual</span>
+          <select id="templatePresetInput">
+            <option value="auto">Auto pelo arquivo</option>
+            <option value="blue-image">Arte azul 1080x1350</option>
+            <option value="dark-image">Arte marrom 1200x1600</option>
+            <option value="vertical-video">Video vertical 1080x1920</option>
+            <option value="portrait-video">Video retrato 4:5</option>
+            <option value="square-video">Video quadrado 1:1</option>
+            <option value="landscape-video">Video horizontal 16:9</option>
+            <option value="wide-video">Video horizontal amplo</option>
+          </select>
+          <small>Auto usa o modelo mais proximo das referencias que voce enviou.</small>
+        </label>
+
+        <div class="field-stack">
+          <div class="text-layer-toolbar">
+            <button id="addTextLayerButton" type="button">+ Adicionar texto</button>
+            <button id="removeTextLayerButton" type="button" class="ghost-button">- Remover texto</button>
+          </div>
+
+          <label class="field">
+            <span>Texto ativo</span>
+            <select id="zoomTargetInput"></select>
+            <small>Selecione o texto para editar individualmente.</small>
+          </label>
+
+          <label class="field">
+            <span>Conteudo do texto</span>
+            <textarea id="scheduleInput" rows="3" maxlength="220" placeholder="Digite o texto deste bloco"></textarea>
+          </label>
+        </div>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span>Fonte</span>
+            <select id="fontFamilyInput">
+              <option value="segoe">Segoe UI</option>
+              <option value="arial-black">Arial Black</option>
+              <option value="impact">Impact</option>
+              <option value="trebuchet">Trebuchet MS</option>
+              <option value="verdana">Verdana</option>
+              <option value="georgia">Georgia</option>
+              <option value="montserrat">Montserrat</option>
+              <option value="league-spartan">League Spartan</option>
+              <option value="gotham-condensed">Gotham Condensed</option>
+              <option value="abril-fatface">Abril Fatface</option>
+              <option value="montaser-arabic">Montaser Arabic</option>
+            </select>
+            <small>As novas fontes usam o nome local do aparelho se estiverem instaladas.</small>
+          </label>
+
+          <label class="field">
+            <span>Preenchimento</span>
+            <select id="fillModeInput">
+              <option value="solid">Cor solida</option>
+              <option value="gradient">Degrade vertical</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Cor principal</span>
+            <input id="textColorInput" type="color" value="#ffffff">
+          </label>
+
+          <label class="field">
+            <span>Cor final do degrade</span>
+            <input id="gradientEndInput" type="color" value="#e7c58d">
+          </label>
+
+          <label class="field">
+            <span>Tamanho do texto</span>
+            <input id="scheduleSizeInput" type="range" min="18" max="220" step="1" value="94">
+            <small id="scheduleSizeValue">94 px</small>
+          </label>
+
+          <label class="field">
+            <span>Zoom individual</span>
+            <input id="textScaleInput" type="range" min="40" max="260" step="1" value="100">
+            <small id="textScaleValue">100%</small>
+          </label>
+
+          <label class="field">
+            <span>Posicao horizontal</span>
+            <input id="blockXInput" type="range" min="-620" max="620" step="1" value="0">
+            <small id="blockXValue">0 px</small>
+          </label>
+
+          <label class="field">
+            <span>Posicao vertical</span>
+            <input id="blockYInput" type="range" min="40" max="1320" step="1" value="1038">
+            <small id="blockYValue">1038 px</small>
+          </label>
+
+          <label class="field">
+            <span>Largura do bloco</span>
+            <input id="maxWidthInput" type="range" min="35" max="100" step="1" value="90">
+            <small id="maxWidthValue">90%</small>
+          </label>
+
+          <label class="field">
+            <span>Forca da sombra</span>
+            <input id="shadowInput" type="range" min="0" max="40" step="1" value="16">
+            <small id="shadowValue">16</small>
+          </label>
+
+          <label class="field">
+            <span>Alinhamento</span>
+            <select id="alignInput">
+              <option value="center">Centralizado</option>
+              <option value="left">Esquerda</option>
+              <option value="right">Direita</option>
+            </select>
+          </label>
+        </div>
+        <div class="action-row">
+          <button id="savePresetButton" type="button">Salvar como padrao</button>
+          <button id="loadPresetButton" type="button" class="ghost-button">Usar texto salvo</button>
+          <button id="resetStyleButton" type="button" class="ghost-button">Restaurar estilo</button>
+        </div>
+      </section>
+
+      <section id="previewPanel" class="panel preview-panel">
+        <div class="section-head">
+          <h2>Previa e Saida</h2>
+          <p>Previa adaptativa para retrato, quadrado e horizontal, sem mexer no tamanho original da exportacao.</p>
+        </div>
+
+        <div id="previewStage" class="preview-stage">
+          <div id="canvasFrame" class="canvas-frame" style="--preview-width: 360px; --preview-height: 450px;">
+            <canvas id="previewCanvas" width="1080" height="1350" aria-label="Previa da arte final"></canvas>
+          </div>
+        </div>
+
+        <div class="preview-note">
+          <strong>Visualizacao ajustada</strong>
+          <p>Arquivos largos ou altos cabem melhor na tela para editar. Na previa, use um dedo para mover e dois dedos para dar zoom no texto selecionado.</p>
+        </div>
+
+        <div class="preview-meta">
+          <strong id="activeFileName">Nenhum arquivo selecionado</strong>
+          <p id="statusMessage">Carregue uma imagem ou video para comecar.</p>
+        </div>
+
+        <div class="action-row">
+          <button id="playPauseButton" type="button" class="ghost-button hidden">Reproduzir video</button>
+          <button id="exportSingleButton" type="button">Exportar imagem</button>
+          <button id="exportZipButton" type="button">Exportar imagens em ZIP</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="fileItemTemplate">
+    <button type="button" class="file-item">
+      <span class="file-item__name"></span>
+      <span class="file-item__meta"></span>
+    </button>
+  </template>
+
+  <script>
+(() => {
+  const BASE_WIDTH = 1080;
+  const BASE_HEIGHT = 1350;
+  const PRESET_KEY = "offline_art_editor_preset_v4";
+  const LEGACY_PRESET_KEY = "offline_art_editor_preset_v3";
+  const THEME_KEY = "offline_art_editor_theme_v1";
+  const DEFAULT_LAYER_TEXT = "AS 19H30 DA NOITE";
+  const FONT_OPTIONS = {
+    segoe: '"Segoe UI", sans-serif',
+    "arial-black": '"Arial Black", Gadget, sans-serif',
+    impact: 'Impact, Haettenschweiler, sans-serif',
+    trebuchet: '"Trebuchet MS", sans-serif',
+    verdana: 'Verdana, sans-serif',
+    georgia: 'Georgia, serif',
+    montserrat: '"Montserrat", "Segoe UI", sans-serif',
+    "league-spartan": '"League Spartan", "Arial Black", sans-serif',
+    "gotham-condensed": '"Gotham Condensed", "Arial Narrow", sans-serif',
+    "abril-fatface": '"Abril Fatface", Georgia, serif',
+    "montaser-arabic": '"Montaser Arabic", serif'
+  };
+
+  function buildLayerId() {
+    return "layer-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function createTextLayerLabel(index) {
+    return "Texto " + (index + 1);
+  }
+
+  function createDefaultTextLayer(index, overrides = {}, profileKey = "blue-image") {
+    const safeProfileKey = profileKey === "auto" ? "blue-image" : profileKey;
+    const profile = (typeof TEMPLATE_PROFILES !== "undefined" && TEMPLATE_PROFILES[safeProfileKey])
+      ? TEMPLATE_PROFILES[safeProfileKey]
+      : { scheduleSize: 94, blockY: 1040, maxWidthPercent: 92, align: "center" };
+    const baseY = Number(profile.blockY || 1040);
+    const baseSize = Number(profile.scheduleSize || 94);
+    const verticalOffset = Math.max(68, Math.round(baseSize * 0.92));
+
+    return {
+      id: overrides.id || buildLayerId(),
+      name: overrides.name || createTextLayerLabel(index),
+      text: normalizeText(Object.prototype.hasOwnProperty.call(overrides, "text") ? overrides.text : (index === 0 ? DEFAULT_LAYER_TEXT : "")),
+      size: Number(overrides.size || baseSize),
+      scale: Number(overrides.scale || 100),
+      x: Number(overrides.x || 0),
+      y: Number(Object.prototype.hasOwnProperty.call(overrides, "y") ? overrides.y : (baseY + (index * verticalOffset))),
+      maxWidthPercent: Number(overrides.maxWidthPercent || profile.maxWidthPercent || 92),
+      align: overrides.align || profile.align || "center"
+    };
+  }
+
+  function sanitizeTextLayers(layers, profileKey) {
+    const source = Array.isArray(layers) && layers.length
+      ? layers
+      : [createDefaultTextLayer(0, { text: DEFAULT_LAYER_TEXT }, profileKey)];
+
+    return source.map((layer, index) => ({
+      ...createDefaultTextLayer(index, layer, profileKey),
+      name: createTextLayerLabel(index)
+    }));
+  }
+  const TEMPLATE_PROFILES = {
+    "blue-image": {
+      fontKey: "arial-black",
+      fillMode: "solid",
+      textColor: "#ffffff",
+      gradientEnd: "#d7d7d7",
+      scheduleSize: 94,
+      secondarySize: 34,
+      addressSize: 28,
+      blockX: 0,
+      blockY: 1040,
+      bottomInset: 190,
+      lineGap: 18,
+      maxWidthPercent: 92,
+      shadowStrength: 18,
+      align: "center"
+    },
+    "dark-image": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff4d7",
+      gradientEnd: "#d5a15b",
+      scheduleSize: 90,
+      secondarySize: 34,
+      addressSize: 27,
+      blockX: 0,
+      blockY: 1068,
+      bottomInset: 195,
+      lineGap: 16,
+      maxWidthPercent: 91,
+      shadowStrength: 16,
+      align: "center"
+    },
+    "vertical-video": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff6e4",
+      gradientEnd: "#d8a15d",
+      scheduleSize: 84,
+      secondarySize: 32,
+      addressSize: 26,
+      blockX: 0,
+      blockY: 1058,
+      bottomInset: 205,
+      lineGap: 16,
+      maxWidthPercent: 88,
+      shadowStrength: 15,
+      align: "center"
+    },
+    "portrait-video": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff6e4",
+      gradientEnd: "#d8a15d",
+      scheduleSize: 80,
+      secondarySize: 30,
+      addressSize: 24,
+      blockX: 0,
+      blockY: 1010,
+      bottomInset: 165,
+      lineGap: 15,
+      maxWidthPercent: 86,
+      shadowStrength: 14,
+      align: "center"
+    },
+    "square-video": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff6e4",
+      gradientEnd: "#d8a15d",
+      scheduleSize: 74,
+      secondarySize: 28,
+      addressSize: 22,
+      blockX: 0,
+      blockY: 920,
+      bottomInset: 125,
+      lineGap: 14,
+      maxWidthPercent: 84,
+      shadowStrength: 13,
+      align: "center"
+    },
+    "landscape-video": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff6e4",
+      gradientEnd: "#d8a15d",
+      scheduleSize: 68,
+      secondarySize: 24,
+      addressSize: 20,
+      blockX: 0,
+      blockY: 900,
+      bottomInset: 82,
+      lineGap: 12,
+      maxWidthPercent: 72,
+      shadowStrength: 12,
+      align: "center"
+    },
+    "wide-video": {
+      fontKey: "arial-black",
+      fillMode: "gradient",
+      textColor: "#fff6e4",
+      gradientEnd: "#d8a15d",
+      scheduleSize: 60,
+      secondarySize: 22,
+      addressSize: 18,
+      blockX: 0,
+      blockY: 860,
+      bottomInset: 62,
+      lineGap: 12,
+      maxWidthPercent: 66,
+      shadowStrength: 11,
+      align: "center"
+    }
+  };
+
+  const INITIAL_TEXT_LAYER = createDefaultTextLayer(0, { text: DEFAULT_LAYER_TEXT }, "blue-image");
+
+  const DEFAULT_PRESET = {
+    templateKey: "auto",
+    fontKey: "arial-black",
+    fillMode: "solid",
+    textColor: "#ffffff",
+    gradientEnd: "#d7d7d7",
+    shadowStrength: 18,
+    textLayers: [INITIAL_TEXT_LAYER],
+    activeLayerId: INITIAL_TEXT_LAYER.id
+  };
+  const state = {
+    files: [],
+    activeId: null,
+    preset: loadPreset(),
+    theme: loadTheme(),
+    previewPlaying: false,
+    previewFrameId: 0,
+    exportingVideo: false,
+    dragInfo: null,
+    autoAppliedForId: null,
+    pinchInfo: null
+  };
+
+  const ui = {};
+  let nextId = 1;
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  function init() {
+    cacheUi();
+    bindEvents();
+    populateForm(state.preset);
+    applyTheme(state.theme);
+    updateRangeLabels();
+    renderFileList();
+    setCanvasDimensions(BASE_WIDTH, BASE_HEIGHT);
+    drawEmptyState();
+    updateActionButtons(null);
+    syncStatus("Carregue uma imagem ou video para comecar.");
+  }
+
+  function cacheUi() {
+    ui.body = document.body;
+    ui.themeToggleButton = document.getElementById("themeToggleButton");
+    ui.mediaInput = document.getElementById("mediaInput");
+    ui.clearFilesButton = document.getElementById("clearFilesButton");
+    ui.queueCount = document.getElementById("queueCount");
+    ui.fileList = document.getElementById("fileList");
+    ui.fileItemTemplate = document.getElementById("fileItemTemplate");
+    ui.templatePresetInput = document.getElementById("templatePresetInput");
+    ui.addTextLayerButton = document.getElementById("addTextLayerButton");
+    ui.removeTextLayerButton = document.getElementById("removeTextLayerButton");
+    ui.scheduleInput = document.getElementById("scheduleInput");
+    ui.zoomTargetInput = document.getElementById("zoomTargetInput");
+    ui.fontFamilyInput = document.getElementById("fontFamilyInput");
+    ui.fillModeInput = document.getElementById("fillModeInput");
+    ui.textColorInput = document.getElementById("textColorInput");
+    ui.gradientEndInput = document.getElementById("gradientEndInput");
+    ui.scheduleSizeInput = document.getElementById("scheduleSizeInput");
+    ui.textScaleInput = document.getElementById("textScaleInput");
+    ui.blockXInput = document.getElementById("blockXInput");
+    ui.blockYInput = document.getElementById("blockYInput");
+    ui.maxWidthInput = document.getElementById("maxWidthInput");
+    ui.shadowInput = document.getElementById("shadowInput");
+    ui.alignInput = document.getElementById("alignInput");
+    ui.scheduleSizeValue = document.getElementById("scheduleSizeValue");
+    ui.textScaleValue = document.getElementById("textScaleValue");
+    ui.blockXValue = document.getElementById("blockXValue");
+    ui.blockYValue = document.getElementById("blockYValue");
+    ui.maxWidthValue = document.getElementById("maxWidthValue");
+    ui.shadowValue = document.getElementById("shadowValue");
+    ui.savePresetButton = document.getElementById("savePresetButton");
+    ui.loadPresetButton = document.getElementById("loadPresetButton");
+    ui.resetStyleButton = document.getElementById("resetStyleButton");
+    ui.previewPanel = document.getElementById("previewPanel");
+    ui.previewStage = document.getElementById("previewStage");
+    ui.canvasFrame = document.getElementById("canvasFrame");
+    ui.previewCanvas = document.getElementById("previewCanvas");
+    ui.playPauseButton = document.getElementById("playPauseButton");
+    ui.exportSingleButton = document.getElementById("exportSingleButton");
+    ui.exportZipButton = document.getElementById("exportZipButton");
+    ui.activeFileName = document.getElementById("activeFileName");
+    ui.statusMessage = document.getElementById("statusMessage");
+    ui.ctx = ui.previewCanvas.getContext("2d");
+  }
+
+  function bindEvents() {
+    ui.themeToggleButton.addEventListener("click", toggleTheme);
+    ui.mediaInput.addEventListener("change", handleMediaSelection);
+    ui.clearFilesButton.addEventListener("click", clearFiles);
+    ui.fileList.addEventListener("click", handleFileListClick);
+    ui.playPauseButton.addEventListener("click", togglePreviewPlayback);
+    ui.addTextLayerButton.addEventListener("click", handleAddTextLayer);
+    ui.removeTextLayerButton.addEventListener("click", handleRemoveTextLayer);
+
+    [
+      ui.templatePresetInput,
+      ui.scheduleInput,
+      ui.zoomTargetInput,
+      ui.fontFamilyInput,
+      ui.fillModeInput,
+      ui.textColorInput,
+      ui.gradientEndInput,
+      ui.scheduleSizeInput,
+      ui.textScaleInput,
+      ui.blockXInput,
+      ui.blockYInput,
+      ui.maxWidthInput,
+      ui.shadowInput,
+      ui.alignInput
+    ].forEach((element) => {
+      element.addEventListener("input", handlePresetChange);
+      element.addEventListener("change", handlePresetChange);
+    });
+
+    ui.savePresetButton.addEventListener("click", saveCurrentPreset);
+    ui.loadPresetButton.addEventListener("click", loadSavedPresetIntoForm);
+    ui.resetStyleButton.addEventListener("click", resetStyle);
+    ui.exportSingleButton.addEventListener("click", exportActiveMedia);
+    ui.exportZipButton.addEventListener("click", exportBatchZip);
+    ui.canvasFrame.addEventListener("pointerdown", handlePreviewDragStart);
+    ui.canvasFrame.addEventListener("pointermove", handlePreviewDragMove);
+    ui.canvasFrame.addEventListener("pointerup", handlePreviewDragEnd);
+    ui.canvasFrame.addEventListener("pointercancel", handlePreviewDragEnd);
+    ui.canvasFrame.addEventListener("wheel", handlePreviewWheel, { passive: false });
+    ui.canvasFrame.addEventListener("touchstart", handlePreviewTouchStart, { passive: false });
+    ui.canvasFrame.addEventListener("touchmove", handlePreviewTouchMove, { passive: false });
+    ui.canvasFrame.addEventListener("touchend", handlePreviewTouchEnd);
+    ui.canvasFrame.addEventListener("touchcancel", handlePreviewTouchEnd);
+    window.addEventListener("resize", handleViewportResize);
+  }
+  function toggleTheme() {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_KEY, state.theme);
+    } catch (error) {
+      console.warn("Nao foi possivel salvar o tema no dispositivo.", error);
+    }
+    applyTheme(state.theme);
+    syncStatus("Tema " + (state.theme === "dark" ? "escuro" : "claro") + " ativado.");
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    ui.body.dataset.theme = theme;
+    ui.themeToggleButton.textContent = theme === "dark" ? "Claro" : "Escuro";
+  }
+
+  async function handleMediaSelection(event) {
+    const selectedFiles = Array.from(event.target.files || []);
+    if (!selectedFiles.length) {
+      return;
+    }
+
+    syncStatus("Carregando arquivos...");
+    const nextEntries = [];
+
+    for (const file of selectedFiles) {
+      try {
+        const entry = await loadMediaEntry(file);
+        if (entry) {
+          entry.id = nextId++;
+          nextEntries.push(entry);
+        }
+      } catch (error) {
+        console.error("Falha ao carregar arquivo:", error);
+      }
+    }
+
+    state.files = state.files.concat(nextEntries);
+    if (!state.activeId && state.files.length) {
+      state.activeId = state.files[0].id;
+    }
+
+    event.target.value = "";
+    renderFileList();
+    await renderPreview();
+
+    if (nextEntries.length) {
+      syncStatus(nextEntries.length + " arquivo(s) adicionado(s) a fila.");
+    } else {
+      syncStatus("Nenhum arquivo valido foi carregado.");
+    }
+  }
+
+  async function loadMediaEntry(file) {
+    if (isImageFile(file)) {
+      return loadImageEntry(file);
+    }
+    if (isVideoFile(file)) {
+      return loadVideoEntry(file);
+    }
+    return null;
+  }
+
+  function loadImageEntry(file) {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        resolve({
+          kind: "image",
+          file,
+          objectUrl,
+          image,
+          width: image.naturalWidth || image.width,
+          height: image.naturalHeight || image.height,
+          duration: 0
+        });
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Nao foi possivel carregar a imagem " + file.name));
+      };
+      image.src = objectUrl;
+    });
+  }
+
+  function loadVideoEntry(file) {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.muted = true;
+      video.playsInline = true;
+      video.src = objectUrl;
+
+      let settled = false;
+      const finalize = () => {
+        if (settled || !video.videoWidth || !video.videoHeight) {
+          return;
+        }
+        settled = true;
+        video.pause();
+        resolve({
+          kind: "video",
+          file,
+          objectUrl,
+          video,
+          width: video.videoWidth,
+          height: video.videoHeight,
+          duration: Number.isFinite(video.duration) ? video.duration : 0
+        });
+      };
+
+      video.addEventListener("loadeddata", finalize, { once: true });
+      video.addEventListener("loadedmetadata", finalize, { once: true });
+      video.addEventListener("error", () => {
+        if (!settled) {
+          settled = true;
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Nao foi possivel carregar o video " + file.name));
+        }
+      }, { once: true });
+      video.load();
+    });
+  }
+
+  function clearFiles() {
+    stopVideoPreview();
+    disposeEntries(state.files);
+    state.files = [];
+    state.activeId = null;
+    state.dragInfo = null;
+    state.pinchInfo = null;
+    state.autoAppliedForId = null;
+    renderFileList();
+    setCanvasDimensions(BASE_WIDTH, BASE_HEIGHT);
+    drawEmptyState();
+    updateActionButtons(null);
+    syncStatus("Fila limpa.");
+  }
+
+  function disposeEntries(entries) {
+    entries.forEach((entry) => {
+      if (entry.kind === "video" && entry.video) {
+        entry.video.pause();
+        entry.video.removeAttribute("src");
+        entry.video.load();
+      }
+      if (entry.objectUrl) {
+        URL.revokeObjectURL(entry.objectUrl);
+      }
+    });
+  }
+
+  function handleFileListClick(event) {
+    const button = event.target.closest("[data-file-id]");
+    if (!button) {
+      return;
+    }
+
+    state.activeId = Number(button.dataset.fileId);
+    renderFileList();
+    renderPreview();
+  }
+
+  function handlePresetChange(event) {
+    if (event && event.target === ui.templatePresetInput) {
+      applyTemplateSelection(true);
+      return;
+    }
+
+    if (event && event.target === ui.zoomTargetInput) {
+      state.preset = normalizePresetStructure({
+        ...(state.preset || DEFAULT_PRESET),
+        activeLayerId: ui.zoomTargetInput.value
+      }, getActiveEntry());
+      populateForm(state.preset);
+      updateRangeLabels();
+      renderPreview();
+      return;
+    }
+
+    state.preset = getCurrentPreset();
+    updateRangeLabels();
+    renderPreview();
+  }
+
+  function applyTemplateSelection(shouldRender) {
+    const active = getActiveEntry();
+    const current = getCurrentPreset();
+    const templateKey = ui.templatePresetInput.value;
+    const resolvedKey = templateKey === "auto" ? getRecommendedTemplateKey(active) : templateKey;
+    const merged = normalizePresetStructure({
+      ...current,
+      templateKey,
+      profileKey: resolvedKey
+    }, active);
+
+    state.preset = merged;
+    populateForm(merged);
+    updateRangeLabels();
+    if (shouldRender) {
+      renderPreview();
+    }
+  }
+
+  function getRecommendedTemplateKey(entry) {
+    if (!entry) {
+      return "blue-image";
+    }
+
+    if (entry.kind === "video") {
+      const aspectRatio = entry.width / entry.height;
+      if (aspectRatio >= 1.9) {
+        return "wide-video";
+      }
+      if (aspectRatio >= 1.2) {
+        return "landscape-video";
+      }
+      if (aspectRatio >= 0.92) {
+        return "square-video";
+      }
+      if (aspectRatio >= 0.72) {
+        return "portrait-video";
+      }
+      return "vertical-video";
+    }
+
+    if (entry.height >= 1500 || entry.width >= 1150) {
+      return "dark-image";
+    }
+    return "blue-image";
+  }
+
+  function normalizePresetStructure(preset, activeEntry = null) {
+    const templateKey = preset.templateKey || "auto";
+    const resolvedKey = templateKey === "auto" ? getRecommendedTemplateKey(activeEntry) : templateKey;
+    const textLayers = Array.isArray(preset.textLayers) && preset.textLayers.length
+      ? sanitizeTextLayers(preset.textLayers, resolvedKey)
+      : sanitizeTextLayers(buildLegacyTextLayers(preset, resolvedKey), resolvedKey);
+    const activeLayerId = textLayers.some((layer) => layer.id === preset.activeLayerId)
+      ? preset.activeLayerId
+      : textLayers[0].id;
+
+    return {
+      ...DEFAULT_PRESET,
+      ...preset,
+      templateKey,
+      profileKey: resolvedKey,
+      textLayers,
+      activeLayerId
+    };
+  }
+
+  function buildLegacyTextLayers(source, profileKey) {
+    const safeSource = source || {};
+    const profile = TEMPLATE_PROFILES[profileKey] || TEMPLATE_PROFILES["blue-image"];
+    const baseY = Number(safeSource.blockY || profile.blockY || 1040);
+    const baseX = Number(safeSource.blockX || 0);
+    const baseScale = Number(safeSource.textScale || 100);
+    const baseWidth = Number(safeSource.maxWidthPercent || profile.maxWidthPercent || 92);
+    const baseAlign = safeSource.align || profile.align || "center";
+    const layers = [];
+
+    const pushLayer = (text, size, yOffset) => {
+      const normalized = normalizeText(text);
+      if (!normalized) {
+        return;
+      }
+      layers.push(createDefaultTextLayer(layers.length, {
+        text: normalized,
+        size,
+        x: baseX,
+        y: baseY + yOffset,
+        scale: baseScale,
+        maxWidthPercent: baseWidth,
+        align: baseAlign
+      }, profileKey));
+    };
+
+    pushLayer(safeSource.schedule || DEFAULT_LAYER_TEXT, Number(safeSource.scheduleSize || profile.scheduleSize || 94), 0);
+    pushLayer(safeSource.secondaryText, Number(safeSource.secondarySize || 34), 112);
+    pushLayer(safeSource.address, Number(safeSource.addressSize || 28), 180);
+
+    if (!layers.length) {
+      layers.push(createDefaultTextLayer(0, { text: DEFAULT_LAYER_TEXT }, profileKey));
+    }
+
+    return layers;
+  }
+
+  function updateTextLayerSelect(layers, selectedId) {
+    ui.zoomTargetInput.innerHTML = "";
+    layers.forEach((layer, index) => {
+      const option = document.createElement("option");
+      option.value = layer.id;
+      option.textContent = layer.name || createTextLayerLabel(index);
+      ui.zoomTargetInput.appendChild(option);
+    });
+    ui.zoomTargetInput.value = selectedId;
+  }
+
+  function getSelectedTextLayer(preset) {
+    const normalized = normalizePresetStructure(preset, getActiveEntry());
+    return normalized.textLayers.find((layer) => layer.id === normalized.activeLayerId) || normalized.textLayers[0];
+  }
+
+  function populateActiveLayerFields(layer) {
+    ui.scheduleInput.value = layer.text || "";
+    ui.scheduleSizeInput.value = String(layer.size || 94);
+    ui.textScaleInput.value = String(layer.scale || 100);
+    ui.blockXInput.value = String(layer.x || 0);
+    ui.blockYInput.value = String(layer.y || 1040);
+    ui.maxWidthInput.value = String(layer.maxWidthPercent || 90);
+    ui.alignInput.value = layer.align || "center";
+    ui.zoomTargetInput.value = layer.id;
+  }
+
+  function populateForm(preset) {
+    const normalized = normalizePresetStructure(preset, getActiveEntry());
+    state.preset = normalized;
+    ui.templatePresetInput.value = normalized.templateKey || "auto";
+    ui.fontFamilyInput.value = normalized.fontKey;
+    ui.fillModeInput.value = normalized.fillMode;
+    ui.textColorInput.value = normalized.textColor;
+    ui.gradientEndInput.value = normalized.gradientEnd;
+    ui.shadowInput.value = String(normalized.shadowStrength);
+    updateTextLayerSelect(normalized.textLayers, normalized.activeLayerId);
+    populateActiveLayerFields(getSelectedTextLayer(normalized));
+  }
+
+  function updateRangeLabels() {
+    ui.scheduleSizeValue.textContent = ui.scheduleSizeInput.value + " px";
+    ui.textScaleValue.textContent = ui.textScaleInput.value + "%";
+    ui.blockXValue.textContent = ui.blockXInput.value + " px";
+    ui.blockYValue.textContent = ui.blockYInput.value + " px";
+    ui.maxWidthValue.textContent = ui.maxWidthInput.value + "%";
+    ui.shadowValue.textContent = ui.shadowInput.value;
+  }
+
+  function getCurrentPreset() {
+    const active = getActiveEntry();
+    const templateKey = ui.templatePresetInput.value;
+    const resolvedKey = templateKey === "auto" ? getRecommendedTemplateKey(active) : templateKey;
+    const basePreset = normalizePresetStructure(state.preset || DEFAULT_PRESET, active);
+    const selectedLayerId = ui.zoomTargetInput.value || basePreset.activeLayerId || basePreset.textLayers[0].id;
+    const textLayers = basePreset.textLayers.map((layer, index) => {
+      if (layer.id !== selectedLayerId) {
+        return createDefaultTextLayer(index, layer, resolvedKey);
+      }
+
+      return createDefaultTextLayer(index, {
+        ...layer,
+        text: normalizeText(ui.scheduleInput.value),
+        size: Number(ui.scheduleSizeInput.value),
+        scale: Number(ui.textScaleInput.value),
+        x: Number(ui.blockXInput.value),
+        y: Number(ui.blockYInput.value),
+        maxWidthPercent: Number(ui.maxWidthInput.value),
+        align: ui.alignInput.value
+      }, resolvedKey);
+    }).map((layer, index) => ({
+      ...layer,
+      name: createTextLayerLabel(index)
+    }));
+
+    return {
+      ...basePreset,
+      templateKey,
+      profileKey: resolvedKey,
+      fontKey: ui.fontFamilyInput.value,
+      fillMode: ui.fillModeInput.value,
+      textColor: ui.textColorInput.value,
+      gradientEnd: ui.gradientEndInput.value,
+      shadowStrength: Number(ui.shadowInput.value),
+      textLayers,
+      activeLayerId: selectedLayerId
+    };
+  }
+
+  function saveCurrentPreset() {
+    state.preset = getCurrentPreset();
+    try {
+      localStorage.setItem(PRESET_KEY, JSON.stringify(state.preset));
+    } catch (error) {
+      console.warn("Nao foi possivel salvar o preset no dispositivo.", error);
+    }
+    syncStatus("Textos e estilo salvos como padrao.");
+  }
+
+  function loadSavedPresetIntoForm() {
+    state.preset = loadPreset();
+    populateForm(state.preset);
+    updateRangeLabels();
+    renderPreview();
+    syncStatus("Configuracao salva reaplicada.");
+  }
+
+  function resetStyle() {
+    const current = getCurrentPreset();
+    const resolvedKey = current.profileKey || "blue-image";
+    const resetLayers = current.textLayers.map((layer, index) => createDefaultTextLayer(index, {
+      id: layer.id,
+      text: layer.text,
+      y: layer.y,
+      x: layer.x
+    }, resolvedKey));
+
+    state.preset = normalizePresetStructure({
+      ...DEFAULT_PRESET,
+      templateKey: current.templateKey || DEFAULT_PRESET.templateKey,
+      textLayers: resetLayers,
+      activeLayerId: current.activeLayerId || resetLayers[0].id
+    }, getActiveEntry());
+    populateForm(state.preset);
+    updateRangeLabels();
+    renderPreview();
+    syncStatus("Estilo restaurado para o padrao inicial.");
+  }
+
+  function handleAddTextLayer() {
+    const current = getCurrentPreset();
+    const layers = current.textLayers.slice();
+    const lastLayer = layers[layers.length - 1];
+    const nextLayer = createDefaultTextLayer(layers.length, {
+      text: "NOVO TEXTO",
+      size: lastLayer ? Math.max(18, Math.round(lastLayer.size * 0.92)) : 94,
+      x: lastLayer ? lastLayer.x : 0,
+      y: lastLayer ? (lastLayer.y + Math.max(64, Math.round(lastLayer.size * 0.98))) : ((TEMPLATE_PROFILES[current.profileKey] || TEMPLATE_PROFILES["blue-image"]).blockY || 1040),
+      scale: lastLayer ? lastLayer.scale : 100,
+      maxWidthPercent: lastLayer ? lastLayer.maxWidthPercent : 90,
+      align: lastLayer ? lastLayer.align : "center"
+    }, current.profileKey);
+
+    layers.push(nextLayer);
+    state.preset = normalizePresetStructure({
+      ...current,
+      textLayers: layers,
+      activeLayerId: nextLayer.id
+    }, getActiveEntry());
+    populateForm(state.preset);
+    updateRangeLabels();
+    renderPreview();
+    syncStatus("Novo texto adicionado.");
+  }
+
+  function handleRemoveTextLayer() {
+    const current = getCurrentPreset();
+    if (current.textLayers.length <= 1) {
+      syncStatus("Deixe pelo menos um texto no layout.");
+      return;
+    }
+
+    const currentIndex = current.textLayers.findIndex((layer) => layer.id === current.activeLayerId);
+    const layers = current.textLayers.filter((layer) => layer.id !== current.activeLayerId);
+    const nextIndex = clampValue(currentIndex - 1, 0, layers.length - 1);
+    const nextActive = layers[nextIndex] || layers[0];
+
+    state.preset = normalizePresetStructure({
+      ...current,
+      textLayers: layers,
+      activeLayerId: nextActive.id
+    }, getActiveEntry());
+    populateForm(state.preset);
+    updateRangeLabels();
+    renderPreview();
+    syncStatus("Texto removido.");
+  }
+  async function renderPreview() {
+    stopVideoPreview();
+    const active = getActiveEntry();
+    if (!active) {
+      setCanvasDimensions(BASE_WIDTH, BASE_HEIGHT);
+      drawEmptyState();
+      updateActionButtons(null);
+      return;
+    }
+
+    if (ui.templatePresetInput.value === "auto" && state.autoAppliedForId !== active.id) {
+      applyTemplateSelection(false);
+      state.autoAppliedForId = active.id;
+    }
+
+    const preset = getCurrentPreset();
+    setCanvasDimensions(active.width, active.height);
+    updateActionButtons(active);
+
+    if (active.kind === "image") {
+      await drawComposite(active.image, preset, ui.ctx, active.width, active.height);
+      ui.activeFileName.textContent = active.file.name;
+      syncStatus("Imagem " + active.width + "x" + active.height + " | proporcao " + formatAspectRatio(active.width, active.height) + ". Os textos foram ajustados proporcionalmente.");
+      return;
+    }
+
+    drawVideoFrame(active.video, preset, ui.ctx, active.width, active.height);
+    ui.activeFileName.textContent = active.file.name;
+    syncStatus(
+      "Video " + active.width + "x" + active.height + " | proporcao " + formatAspectRatio(active.width, active.height) + " | duracao " + formatDuration(active.duration) + ". Use o botao para reproduzir ou exportar."
+    );
+  }
+
+  function renderFileList() {
+    ui.fileList.innerHTML = "";
+
+    if (!state.files.length) {
+      ui.queueCount.textContent = "Nenhum arquivo carregado";
+      ui.activeFileName.textContent = "Nenhum arquivo selecionado";
+      return;
+    }
+
+    ui.queueCount.textContent = state.files.length + " arquivo(s) na fila";
+
+    state.files.forEach((entry, index) => {
+      const fragment = ui.fileItemTemplate.content.cloneNode(true);
+      const button = fragment.querySelector(".file-item");
+      button.dataset.fileId = String(entry.id);
+      button.classList.toggle("active", entry.id === state.activeId);
+      fragment.querySelector(".file-item__name").textContent = entry.file.name;
+      fragment.querySelector(".file-item__meta").textContent = buildFileMeta(entry, index + 1);
+      ui.fileList.appendChild(fragment);
+    });
+  }
+
+  function buildFileMeta(entry, position) {
+    const kindLabel = entry.kind === "video" ? "video" : "imagem";
+    const durationPart = entry.kind === "video" ? " | " + formatDuration(entry.duration) : "";
+    return kindLabel + " | " + entry.width + "x" + entry.height + durationPart + " | arquivo " + position;
+  }
+
+  function updateActionButtons(active) {
+    const imageEntries = state.files.filter((entry) => entry.kind === "image");
+    ui.exportZipButton.disabled = imageEntries.length === 0;
+    ui.exportZipButton.textContent = imageEntries.length ? "Exportar imagens em ZIP" : "ZIP so para imagens";
+
+    if (!active) {
+      ui.playPauseButton.classList.add("hidden");
+      ui.exportSingleButton.textContent = "Exportar imagem";
+      ui.exportSingleButton.disabled = true;
+      return;
+    }
+
+    ui.exportSingleButton.disabled = false;
+
+    if (active.kind === "video") {
+      ui.playPauseButton.classList.remove("hidden");
+      ui.playPauseButton.textContent = state.previewPlaying ? "Pausar video" : "Reproduzir video";
+      ui.exportSingleButton.textContent = "Exportar video";
+      return;
+    }
+
+    ui.playPauseButton.classList.add("hidden");
+    ui.exportSingleButton.textContent = "Exportar imagem";
+  }
+
+  function setCanvasDimensions(width, height) {
+    const previewBounds = getPreviewBounds(width, height);
+    ui.previewCanvas.width = width;
+    ui.previewCanvas.height = height;
+    ui.canvasFrame.style.setProperty("--preview-width", previewBounds.width + "px");
+    ui.canvasFrame.style.setProperty("--preview-height", previewBounds.height + "px");
+    ui.canvasFrame.dataset.shape = previewBounds.shape;
+    ui.ctx = ui.previewCanvas.getContext("2d");
+  }
+
+  function getPreviewBounds(width, height) {
+    const ratio = width / height;
+    const stageStyles = window.getComputedStyle(ui.previewStage);
+    const horizontalPadding = (parseFloat(stageStyles.paddingLeft) || 0) + (parseFloat(stageStyles.paddingRight) || 0);
+    const verticalPadding = (parseFloat(stageStyles.paddingTop) || 0) + (parseFloat(stageStyles.paddingBottom) || 0);
+    const stageWidth = Math.max(240, (ui.previewStage.clientWidth || 0) - horizontalPadding);
+    const stageHeight = Math.max(280, Math.min(window.innerHeight - 180, 860) - verticalPadding);
+    const maxWidth = Math.min(stageWidth, window.innerWidth < 700 ? window.innerWidth - 40 : 660);
+    const maxHeight = Math.min(stageHeight, window.innerWidth < 700 ? 560 : 860);
+    const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+    const scaledWidth = Math.max(1, Math.round(width * scale));
+    const scaledHeight = Math.max(1, Math.round(height * scale));
+
+    return {
+      shape: ratio >= 1.15 ? "landscape" : ratio >= 0.9 ? "square" : "portrait",
+      width: scaledWidth,
+      height: scaledHeight
+    };
+  }
+
+  function handleViewportResize() {
+    const active = getActiveEntry();
+    if (active) {
+      setCanvasDimensions(active.width, active.height);
+      return;
+    }
+    setCanvasDimensions(BASE_WIDTH, BASE_HEIGHT);
+  }
+
+  function handlePreviewDragStart(event) {
+    const active = getActiveEntry();
+    if (!active) {
+      return;
+    }
+
+    if (event.pointerType === "mouse" && event.button !== 0) {
+      return;
+    }
+
+    if (state.pinchInfo) {
+      return;
+    }
+    if (state.previewPlaying) {
+      stopVideoPreview();
+    }
+
+    event.preventDefault();
+    ui.canvasFrame.setPointerCapture(event.pointerId);
+    ui.canvasFrame.classList.add("is-dragging");
+    state.dragInfo = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startBlockX: Number(ui.blockXInput.value),
+      startBlockY: Number(ui.blockYInput.value)
+    };
+    syncStatus("Arraste o texto selecionado na previa para ajustar a posicao.");
+  }
+
+  function handlePreviewDragMove(event) {
+    if (state.pinchInfo) {
+      return;
+    }
+    if (!state.dragInfo || state.dragInfo.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const rect = ui.previewCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return;
+    }
+
+    event.preventDefault();
+    const deltaX = event.clientX - state.dragInfo.startX;
+    const deltaY = event.clientY - state.dragInfo.startY;
+    const nextBlockX = clampValue(Math.round(state.dragInfo.startBlockX + ((deltaX * BASE_WIDTH) / rect.width)), -620, 620);
+    const nextBlockY = clampValue(Math.round(state.dragInfo.startBlockY + ((deltaY * BASE_HEIGHT) / rect.height)), 40, 1320);
+
+    ui.blockXInput.value = String(nextBlockX);
+    ui.blockYInput.value = String(nextBlockY);
+    state.preset = getCurrentPreset();
+    updateRangeLabels();
+    renderPreview();
+  }
+
+  function handlePreviewDragEnd(event) {
+    if (!state.dragInfo || state.dragInfo.pointerId !== event.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    ui.canvasFrame.classList.remove("is-dragging");
+    if (ui.canvasFrame.hasPointerCapture(event.pointerId)) {
+      ui.canvasFrame.releasePointerCapture(event.pointerId);
+    }
+    state.dragInfo = null;
+    syncStatus("Texto ajustado. Voce tambem pode refinar pelos controles horizontal, vertical e zoom.");
+  }
+
+  function handlePreviewWheel(event) {
+    const active = getActiveEntry();
+    if (!active) {
+      return;
+    }
+
+    event.preventDefault();
+    adjustZoomControl(event.deltaY < 0 ? 6 : -6);
+  }
+
+  function handlePreviewTouchStart(event) {
+    if (event.touches.length === 2) {
+      event.preventDefault();
+      state.dragInfo = null;
+      ui.canvasFrame.classList.remove("is-dragging");
+      const zoomControl = getZoomControlMeta();
+      state.pinchInfo = {
+        startDistance: getTouchDistance(event.touches[0], event.touches[1]),
+        startValue: Number(zoomControl.input.value)
+      };
+      syncStatus("Use dois dedos para ampliar ou reduzir o texto selecionado.");
+    }
+  }
+
+  function handlePreviewTouchMove(event) {
+    if (!state.pinchInfo || event.touches.length !== 2) {
+      return;
+    }
+
+    event.preventDefault();
+    const distance = getTouchDistance(event.touches[0], event.touches[1]);
+    const ratio = distance / Math.max(state.pinchInfo.startDistance, 1);
+    applyZoomValue(Math.round(state.pinchInfo.startValue * ratio));
+  }
+
+  function handlePreviewTouchEnd() {
+    if (!state.pinchInfo) {
+      return;
+    }
+
+    state.pinchInfo = null;
+    syncStatus("Zoom ajustado. Use um dedo para mover e dois para ampliar o texto selecionado.");
+  }
+
+  function getTouchDistance(touchA, touchB) {
+    const deltaX = touchA.clientX - touchB.clientX;
+    const deltaY = touchA.clientY - touchB.clientY;
+    return Math.hypot(deltaX, deltaY);
+  }
+
+  function getZoomControlMeta() {
+    return { input: ui.textScaleInput, min: 40, max: 260 };
+  }
+
+  function getZoomControlMetaByTarget() {
+    return getZoomControlMeta();
+  }
+
+  function adjustZoomControl(delta) {
+    const zoomControl = getZoomControlMeta();
+    const nextValue = clampValue(Number(zoomControl.input.value) + delta, zoomControl.min, zoomControl.max);
+    applyZoomValue(nextValue);
+  }
+
+  function applyZoomValue(value) {
+    const zoomControl = getZoomControlMeta();
+    const nextValue = clampValue(Math.round(value), zoomControl.min, zoomControl.max);
+    zoomControl.input.value = String(nextValue);
+    state.preset = getCurrentPreset();
+    updateRangeLabels();
+    renderPreview();
+  }
+  function drawEmptyState() {
+    const width = ui.previewCanvas.width;
+    const height = ui.previewCanvas.height;
+    const ctx = ui.ctx;
+    ctx.clearRect(0, 0, width, height);
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, "#1e293b");
+    gradient.addColorStop(1, "#0f172a");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = Math.max(3, width * 0.0036);
+    ctx.strokeRect(width * 0.04, height * 0.04, width * 0.92, height * 0.92);
+
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.textAlign = "center";
+    ctx.font = "700 " + Math.round(width * 0.055) + "px Segoe UI";
+    ctx.fillText("Previa da arte final", width / 2, height * 0.46);
+    ctx.font = "400 " + Math.round(width * 0.031) + "px Segoe UI";
+    ctx.fillStyle = "rgba(255,255,255,0.64)";
+    ctx.fillText("Carregue uma imagem ou video para ver o resultado.", width / 2, height * 0.51);
+  }
+
+  async function drawComposite(source, preset, ctx, width, height) {
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(source, 0, 0, width, height);
+    drawOverlayText(ctx, preset, width, height);
+  }
+
+  function drawVideoFrame(video, preset, ctx, width, height) {
+    if (video.readyState < 2) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, width, height);
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(video, 0, 0, width, height);
+    drawOverlayText(ctx, preset, width, height);
+  }
+
+  function drawOverlayText(ctx, preset, width, height) {
+    const normalized = normalizePresetStructure(preset, getActiveEntry());
+    const widthScale = width / BASE_WIDTH;
+    const heightScale = height / BASE_HEIGHT;
+    const shortSideScale = Math.min(width, height) / Math.min(BASE_WIDTH, BASE_HEIGHT);
+    const fontFamily = FONT_OPTIONS[normalized.fontKey] || FONT_OPTIONS.segoe;
+    const shadow = Number(normalized.shadowStrength) * Math.max(shortSideScale, 0.78);
+    const textLayers = sanitizeTextLayers(normalized.textLayers, normalized.profileKey)
+      .filter((layer) => normalizeText(layer.text));
+
+    if (!textLayers.length) {
+      return;
+    }
+
+    ctx.save();
+    ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = shadow;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = Math.max(3, shadow * 0.35);
+    ctx.lineWidth = Math.max(2, shadow * 0.45);
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+
+    textLayers.forEach((layer) => {
+      const maxWidth = width * (Number(layer.maxWidthPercent || 90) / 100);
+      const leftX = (width - maxWidth) / 2;
+      const rightX = width - leftX;
+      const textX = (layer.align === "left" ? leftX : layer.align === "right" ? rightX : width / 2) + (Number(layer.x || 0) * widthScale);
+      const zoomFactor = Number(layer.scale || 100) / 100;
+      const targetSize = Number(layer.size || 94) * shortSideScale * zoomFactor;
+      const minFont = Math.max(14, 18 * Math.max(shortSideScale, 0.72));
+      const metrics = fitWrappedText(ctx, layer.text, "900", targetSize, fontFamily, maxWidth, minFont, 4);
+      const lineHeight = Math.round(metrics.fontSize * 1.08);
+      const firstBaseline = Number(layer.y || 1040) * heightScale;
+      const topY = firstBaseline - metrics.fontSize;
+      const bottomY = firstBaseline + ((metrics.lines.length - 1) * lineHeight) + Math.round(metrics.fontSize * 0.35);
+
+      ctx.textAlign = layer.align || "center";
+      ctx.fillStyle = buildFillStyle(ctx, normalized, topY, bottomY);
+      ctx.font = buildFontString("900", metrics.fontSize, fontFamily);
+      metrics.lines.forEach((line, index) => {
+        const lineY = firstBaseline + (index * lineHeight);
+        ctx.strokeText(line, textX, lineY);
+        ctx.fillText(line, textX, lineY);
+      });
+    });
+
+    ctx.restore();
+  }
+  function buildFillStyle(ctx, preset, topY, bottomY) {
+    if (preset.fillMode !== "gradient") {
+      return preset.textColor;
+    }
+
+    const gradient = ctx.createLinearGradient(0, topY, 0, bottomY);
+    gradient.addColorStop(0, preset.textColor);
+    gradient.addColorStop(1, preset.gradientEnd);
+    return gradient;
+  }
+
+  function buildFontString(weight, size, family) {
+    return weight + " " + Math.max(1, Math.round(size)) + "px " + family;
+  }
+
+  function togglePreviewPlayback() {
+    const active = getActiveEntry();
+    if (!active || active.kind !== "video") {
+      return;
+    }
+
+    if (state.previewPlaying) {
+      stopVideoPreview();
+      drawVideoFrame(active.video, getCurrentPreset(), ui.ctx, active.width, active.height);
+      syncStatus("Video pausado.");
+      return;
+    }
+
+    startVideoPreview(active);
+  }
+
+  async function startVideoPreview(entry) {
+    try {
+      state.previewPlaying = true;
+      ui.playPauseButton.textContent = "Pausar video";
+      entry.video.loop = true;
+      entry.video.muted = true;
+      entry.video.currentTime = entry.video.currentTime || 0;
+      await entry.video.play();
+
+      const loop = () => {
+        if (!state.previewPlaying || state.activeId !== entry.id) {
+          return;
+        }
+        drawVideoFrame(entry.video, getCurrentPreset(), ui.ctx, entry.width, entry.height);
+        state.previewFrameId = requestAnimationFrame(loop);
+      };
+
+      loop();
+    } catch (error) {
+      state.previewPlaying = false;
+      ui.playPauseButton.textContent = "Reproduzir video";
+      console.error("Falha ao reproduzir video:", error);
+      syncStatus("Nao foi possivel reproduzir o video nesta tentativa.");
+    }
+  }
+
+  function stopVideoPreview() {
+    if (state.previewFrameId) {
+      cancelAnimationFrame(state.previewFrameId);
+      state.previewFrameId = 0;
+    }
+
+    state.previewPlaying = false;
+    state.files.forEach((entry) => {
+      if (entry.kind === "video" && entry.video) {
+        entry.video.pause();
+        entry.video.loop = false;
+      }
+    });
+    ui.playPauseButton.textContent = "Reproduzir video";
+  }
+
+  async function exportActiveMedia() {
+    const active = getActiveEntry();
+    if (!active) {
+      syncStatus("Carregue um arquivo antes de exportar.");
+      return;
+    }
+
+    if (active.kind === "video") {
+      await exportActiveVideo(active);
+      return;
+    }
+
+    await exportActiveImage(active);
+  }
+
+  async function exportActiveImage(active) {
+    const blob = await renderImageEntryToBlob(active, getCurrentPreset());
+    downloadBlob(blob, buildOutputName(active.file.name));
+    syncStatus("Imagem exportada com sucesso.");
+  }
+
+  async function exportActiveVideo(active) {
+    if (typeof MediaRecorder === "undefined") {
+      syncStatus("Seu navegador nao suporta exportacao de video offline aqui.");
+      return;
+    }
+
+    if (state.exportingVideo) {
+      syncStatus("Ja existe uma exportacao de video em andamento.");
+      return;
+    }
+
+    const mimeType = getSupportedVideoMimeType();
+    if (!mimeType) {
+      syncStatus("Nao encontrei um formato de gravacao de video suportado pelo navegador.");
+      return;
+    }
+
+    state.exportingVideo = true;
+    stopVideoPreview();
+    syncStatus("Renderizando video com texto. Isso pode levar alguns instantes.");
+
+    try {
+      const exportVideo = await createFreshVideoElement(active.objectUrl);
+      const canvas = document.createElement("canvas");
+      canvas.width = active.width;
+      canvas.height = active.height;
+      const ctx = canvas.getContext("2d");
+      const canvasStream = canvas.captureStream(30);
+      const sourceStream = typeof exportVideo.captureStream === "function" ? exportVideo.captureStream() : null;
+      const tracks = [...canvasStream.getVideoTracks()];
+
+      if (sourceStream) {
+        sourceStream.getAudioTracks().forEach((track) => tracks.push(track));
+      }
+
+      const recordedStream = new MediaStream(tracks);
+      const recorder = new MediaRecorder(recordedStream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      });
+
+      const stopped = new Promise((resolve) => {
+        recorder.addEventListener("stop", () => {
+          resolve(new Blob(chunks, { type: mimeType || "video/webm" }));
+        }, { once: true });
+      });
+
+      const ended = new Promise((resolve, reject) => {
+        exportVideo.addEventListener("ended", resolve, { once: true });
+        exportVideo.addEventListener("error", () => reject(new Error("Falha durante a leitura do video.")), { once: true });
+      });
+
+      recorder.start(250);
+      exportVideo.currentTime = 0;
+      await exportVideo.play();
+
+      const renderLoop = () => {
+        drawVideoFrame(exportVideo, getCurrentPreset(), ctx, active.width, active.height);
+        if (!exportVideo.paused && !exportVideo.ended) {
+          requestAnimationFrame(renderLoop);
+        }
+      };
+
+      renderLoop();
+      await ended;
+      drawVideoFrame(exportVideo, getCurrentPreset(), ctx, active.width, active.height);
+      recorder.stop();
+      const blob = await stopped;
+      const extension = mimeType.includes("mp4") ? ".mp4" : ".webm";
+      downloadBlob(blob, sanitizeFileName(stripExtension(active.file.name)) + "_final" + extension);
+      syncStatus("Video exportado com sucesso em formato suportado pelo navegador.");
+      exportVideo.pause();
+      exportVideo.removeAttribute("src");
+      exportVideo.load();
+    } catch (error) {
+      console.error("Falha ao exportar video:", error);
+      syncStatus("Nao foi possivel exportar o video nesta tentativa.");
+    } finally {
+      state.exportingVideo = false;
+      renderPreview();
+    }
+  }
+
+  function createFreshVideoElement(objectUrl) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      video.src = objectUrl;
+      video.preload = "auto";
+      video.playsInline = true;
+      video.muted = false;
+      video.addEventListener("loadeddata", () => resolve(video), { once: true });
+      video.addEventListener("error", () => reject(new Error("Nao foi possivel preparar o video para exportacao.")), { once: true });
+      video.load();
+    });
+  }
+
+  async function exportBatchZip() {
+    const imageEntries = state.files.filter((entry) => entry.kind === "image");
+    if (!imageEntries.length) {
+      syncStatus("O ZIP em lote esta disponivel apenas para imagens no momento.");
+      return;
+    }
+
+    syncStatus("Gerando PNGs e montando ZIP...");
+    const preset = getCurrentPreset();
+    const zipEntries = [];
+
+    for (const entry of imageEntries) {
+      const blob = await renderImageEntryToBlob(entry, preset);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      zipEntries.push({
+        name: buildOutputName(entry.file.name),
+        data: bytes,
+        date: new Date()
+      });
+    }
+
+    const zipBlob = createZipBlob(zipEntries);
+    downloadBlob(zipBlob, "artes-finalizadas.zip");
+    syncStatus("ZIP exportado com " + imageEntries.length + " imagem(ns).");
+  }
+
+  async function renderImageEntryToBlob(entry, preset) {
+    const offscreen = document.createElement("canvas");
+    offscreen.width = entry.width;
+    offscreen.height = entry.height;
+    const ctx = offscreen.getContext("2d");
+    await drawComposite(entry.image, preset, ctx, entry.width, entry.height);
+    return canvasToBlob(offscreen);
+  }
+
+  function getSupportedVideoMimeType() {
+    const candidates = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+      "video/mp4"
+    ];
+
+    return candidates.find((candidate) => {
+      try {
+        return MediaRecorder.isTypeSupported(candidate);
+      } catch (error) {
+        return false;
+      }
+    }) || "";
+  }
+
+  function buildOutputName(originalName) {
+    return sanitizeFileName(stripExtension(originalName)) + "_final.png";
+  }
+
+  function stripExtension(name) {
+    const extensionIndex = name.lastIndexOf(".");
+    return extensionIndex > -1 ? name.slice(0, extensionIndex) : name;
+  }
+
+  function sanitizeFileName(name) {
+    return name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase() || "arte";
+  }
+
+  function syncStatus(message) {
+    ui.statusMessage.textContent = message;
+  }
+
+  function getActiveEntry() {
+    return state.files.find((entry) => entry.id === state.activeId) || null;
+  }
+
+  function isImageFile(file) {
+    return /image\/(png|jpeg|webp|bmp)/i.test(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
+  }
+
+  function isVideoFile(file) {
+    return /video\/(mp4|quicktime|webm|x-m4v)/i.test(file.type) || /\.(mp4|mov|webm|m4v)$/i.test(file.name);
+  }
+
+  function loadPreset() {
+    try {
+      const raw = localStorage.getItem(PRESET_KEY) || localStorage.getItem(LEGACY_PRESET_KEY);
+      if (!raw) {
+        return normalizePresetStructure({ ...DEFAULT_PRESET }, null);
+      }
+      return normalizePresetStructure({ ...DEFAULT_PRESET, ...JSON.parse(raw) }, null);
+    } catch (error) {
+      console.error("Falha ao ler preset salvo:", error);
+      return normalizePresetStructure({ ...DEFAULT_PRESET }, null);
+    }
+  }
+  function loadTheme() {
+    try {
+      const stored = localStorage.getItem(THEME_KEY);
+      return stored === "light" ? "light" : "dark";
+    } catch (error) {
+      console.warn("Nao foi possivel ler o tema salvo.", error);
+      return "dark";
+    }
+  }
+
+  function normalizeText(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+
+  function clampValue(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+
+  function fitFontSize(ctx, text, weight, initialSize, family, maxWidth, minSize) {
+    let size = Math.max(initialSize, minSize);
+    while (size > minSize) {
+      ctx.font = buildFontString(weight, size, family);
+      if (ctx.measureText(text).width <= maxWidth) {
+        return size;
+      }
+      size -= 1;
+    }
+    return minSize;
+  }
+
+  function fitWrappedText(ctx, text, weight, initialSize, family, maxWidth, minSize, maxLines) {
+    let fontSize = Math.max(initialSize, minSize);
+    let lines = [];
+
+    while (fontSize >= minSize) {
+      ctx.font = buildFontString(weight, fontSize, family);
+      lines = wrapIntoLines(ctx, text, maxWidth);
+      if (lines.length <= maxLines) {
+        return { lines, fontSize };
+      }
+      fontSize -= 1;
+    }
+
+    ctx.font = buildFontString(weight, minSize, family);
+    return {
+      lines: wrapIntoLines(ctx, text, maxWidth).slice(0, maxLines),
+      fontSize: minSize
+    };
+  }
+
+  function wrapIntoLines(ctx, text, maxWidth) {
+    const words = String(text || "").split(" ").filter(Boolean);
+    if (!words.length) {
+      return [""];
+    }
+
+    const lines = [];
+    let currentLine = words[0];
+
+    for (let index = 1; index < words.length; index += 1) {
+      const candidate = currentLine + " " + words[index];
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        currentLine = candidate;
+      } else {
+        lines.push(currentLine);
+        currentLine = words[index];
+      }
+    }
+
+    lines.push(currentLine);
+    return lines;
+  }
+
+  function formatAspectRatio(width, height) {
+    if (!width || !height) {
+      return "-";
+    }
+
+    const ratio = width / height;
+    return ratio.toFixed(2) + ":1";
+  }
+
+  function formatDuration(seconds) {
+    const safeSeconds = Math.max(0, Math.round(seconds || 0));
+    const minutes = Math.floor(safeSeconds / 60);
+    const remaining = safeSeconds % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(remaining).padStart(2, "0");
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error("Falha ao gerar PNG."));
+          return;
+        }
+        resolve(blob);
+      }, "image/png");
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function createZipBlob(entries) {
+    const encoder = new TextEncoder();
+    const fileParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    entries.forEach((entry) => {
+      const nameBytes = encoder.encode(entry.name);
+      const dateParts = encodeDosDateTime(entry.date || new Date());
+      const crc = crc32(entry.data);
+      const localHeader = buildLocalHeader(nameBytes, entry.data.length, crc, dateParts);
+      fileParts.push(localHeader, nameBytes, entry.data);
+
+      const centralHeader = buildCentralHeader(nameBytes, entry.data.length, crc, dateParts, offset);
+      centralParts.push(centralHeader, nameBytes);
+
+      offset += localHeader.length + nameBytes.length + entry.data.length;
+    });
+
+    const combinedFiles = concatUint8Arrays(fileParts);
+    const centralDirectory = concatUint8Arrays(centralParts);
+    const endRecord = buildEndRecord(entries.length, centralDirectory.length, combinedFiles.length);
+    return new Blob([combinedFiles, centralDirectory, endRecord], { type: "application/zip" });
+  }
+
+  function buildLocalHeader(nameBytes, size, crc, dateParts) {
+    const header = new Uint8Array(30);
+    const view = new DataView(header.buffer);
+    view.setUint32(0, 0x04034b50, true);
+    view.setUint16(4, 20, true);
+    view.setUint16(6, 0x0800, true);
+    view.setUint16(8, 0, true);
+    view.setUint16(10, dateParts.time, true);
+    view.setUint16(12, dateParts.date, true);
+    view.setUint32(14, crc >>> 0, true);
+    view.setUint32(18, size, true);
+    view.setUint32(22, size, true);
+    view.setUint16(26, nameBytes.length, true);
+    view.setUint16(28, 0, true);
+    return header;
+  }
+
+  function buildCentralHeader(nameBytes, size, crc, dateParts, offset) {
+    const header = new Uint8Array(46);
+    const view = new DataView(header.buffer);
+    view.setUint32(0, 0x02014b50, true);
+    view.setUint16(4, 20, true);
+    view.setUint16(6, 20, true);
+    view.setUint16(8, 0x0800, true);
+    view.setUint16(10, 0, true);
+    view.setUint16(12, dateParts.time, true);
+    view.setUint16(14, dateParts.date, true);
+    view.setUint32(16, crc >>> 0, true);
+    view.setUint32(20, size, true);
+    view.setUint32(24, size, true);
+    view.setUint16(28, nameBytes.length, true);
+    view.setUint16(30, 0, true);
+    view.setUint16(32, 0, true);
+    view.setUint16(34, 0, true);
+    view.setUint16(36, 0, true);
+    view.setUint32(38, 0, true);
+    view.setUint32(42, offset, true);
+    return header;
+  }
+
+  function buildEndRecord(totalEntries, centralSize, centralOffset) {
+    const record = new Uint8Array(22);
+    const view = new DataView(record.buffer);
+    view.setUint32(0, 0x06054b50, true);
+    view.setUint16(4, 0, true);
+    view.setUint16(6, 0, true);
+    view.setUint16(8, totalEntries, true);
+    view.setUint16(10, totalEntries, true);
+    view.setUint32(12, centralSize, true);
+    view.setUint32(16, centralOffset, true);
+    view.setUint16(20, 0, true);
+    return record;
+  }
+
+  function concatUint8Arrays(parts) {
+    const totalLength = parts.reduce((sum, part) => sum + part.length, 0);
+    const combined = new Uint8Array(totalLength);
+    let offset = 0;
+
+    parts.forEach((part) => {
+      combined.set(part, offset);
+      offset += part.length;
+    });
+
+    return combined;
+  }
+
+  function encodeDosDateTime(date) {
+    const safeYear = Math.max(1980, date.getFullYear());
+    return {
+      time: ((date.getHours() & 0x1f) << 11) | ((date.getMinutes() & 0x3f) << 5) | Math.floor(date.getSeconds() / 2),
+      date: (((safeYear - 1980) & 0x7f) << 9) | (((date.getMonth() + 1) & 0x0f) << 5) | (date.getDate() & 0x1f)
+    };
+  }
+
+  const CRC_TABLE = createCrcTable();
+
+  function crc32(bytes) {
+    let crc = 0 ^ (-1);
+    for (let index = 0; index < bytes.length; index += 1) {
+      crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[index]) & 0xff];
+    }
+    return (crc ^ (-1)) >>> 0;
+  }
+
+  function createCrcTable() {
+    const table = new Uint32Array(256);
+    for (let index = 0; index < 256; index += 1) {
+      let current = index;
+      for (let bit = 0; bit < 8; bit += 1) {
+        if ((current & 1) !== 0) {
+          current = 0xedb88320 ^ (current >>> 1);
+        } else {
+          current = current >>> 1;
+        }
+      }
+      table[index] = current >>> 0;
+    }
+    return table;
+  }
+})();
+
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
